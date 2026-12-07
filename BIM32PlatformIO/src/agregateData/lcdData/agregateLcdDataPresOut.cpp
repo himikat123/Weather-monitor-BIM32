@@ -6,6 +6,7 @@
 #include "../../weather/weather.hpp"
 #include "../../cloud/thingspeak/thingspeak.hpp"
 #include "../../wsensor/wirelessSensor.hpp"
+#include "../../validation/validate.hpp"
 
 float AgregateLcdData::presOut() {
     float pres = UNDEFINED_FLOAT;
@@ -18,8 +19,11 @@ float AgregateLcdData::presOut() {
                 pres = wsensor.get_pressure(config.display.source.presOut.wsensNum());
         }; break;
         case THING_PRES_OUT: { // presure outside from thingspeak
-            if(thingspeak.dataRelevance()) 
+            if(thingspeak.dataRelevance()) { 
                 pres = thingspeak.get_field(config.display.source.presOut.thing());
+                if(config.units_pres() == HPA) if(validate.presMM(pres)) pres = sensors.toHPa(pres);
+                if(config.units_pres() == MMHG) if(validate.presHPA(pres)) pres = sensors.toMmHg(pres);
+            }
         }; break;
         case BME280_PRES_OUT: { // pressure outside from BME280
             pres = sensors.get_bme280_pres();

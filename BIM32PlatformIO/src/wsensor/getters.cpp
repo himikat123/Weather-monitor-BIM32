@@ -3,6 +3,7 @@
 #include "./wirelessSensor.hpp"
 #include "../config/config.hpp"
 #include "../state/state.hpp"
+#include "../sensors/sensors.hpp"
 #include "../globals.hpp"
  
 time_t WirelessSensor::get_updated(unsigned int num) {
@@ -22,7 +23,10 @@ float WirelessSensor::get_humidity(unsigned int num) {
 
 float WirelessSensor::get_pressure(unsigned int num) {
     if(num >= WSENSORS) return 40400.0;
-    return state.wsensor.pres.data[num] + config.wsensor.presCorr(num);
+    return (config.units_pres() == HPA 
+        ? state.wsensor.pres.data[num] 
+        : sensors.toMmHg(state.wsensor.pres.data[num])
+    ) + config.wsensor.presCorr(num);
 }
 
 float WirelessSensor::get_windSpeed(unsigned int num) {

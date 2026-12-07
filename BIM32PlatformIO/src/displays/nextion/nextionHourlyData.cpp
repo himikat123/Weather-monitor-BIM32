@@ -29,7 +29,7 @@ void Nextion::_hourlyData() {
 
             // pres
             float pres = weather.get_hourlyPres(i);
-            int p = round(config.units_pres() ? pres : sensors.mmHg(pres));
+            int p = round(pres);
             p = std::clamp(p, 0, 9999);
             sprintf(buf, "%04d", p);
             for(uint8_t k=0; k<4; k++) dat[4 + k] = buf[k];

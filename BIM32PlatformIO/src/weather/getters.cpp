@@ -3,6 +3,7 @@
 #include "./weather.hpp"
 #include "../config/config.hpp"
 #include "../state/state.hpp"
+#include "../sensors/sensors.hpp"
 #include "../globals.hpp"
 
 float Weather::get_currentTemp() {
@@ -14,7 +15,10 @@ float Weather::get_currentHum() {
 }
 
 float Weather::get_currentPres() {
-    return state.weather.pres + config.weather.presCorr();
+    return (config.units_pres() == HPA 
+        ? state.weather.pres 
+        : sensors.toMmHg(state.weather.pres)
+    ) + config.weather.presCorr();
 }
 
 float Weather::get_currentWindSpeed() {
@@ -78,7 +82,10 @@ float Weather::get_hourlyTemp(unsigned int num) {
 
 float Weather::get_hourlyPres(unsigned int num) {
     if(num >= DAYS * 8) return UNDEFINED_FLOAT;
-    return state.weather.hourly.pres[num];
+    float pres = config.units_pres() == HPA 
+        ? state.weather.hourly.pres[num] 
+        : sensors.toMmHg(state.weather.hourly.pres[num]);
+    return pres + config.weather.presCorr();
 }
 
 float Weather::get_hourlyWindSpeed(unsigned int num) {

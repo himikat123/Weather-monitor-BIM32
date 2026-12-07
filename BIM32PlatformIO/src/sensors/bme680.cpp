@@ -161,8 +161,10 @@ float Sensors::get_bme680_hum() {
 }
 
 float Sensors::get_bme680_pres() {
-    float pres = state.bme680.pres;
-    return (config.units_pres() ? pres : mmHg(pres)) + config.sensors.bme680.presCorr();
+    return (config.units_pres() == HPA 
+        ? state.bme680.pres 
+        : toMmHg(state.bme680.pres)
+    ) + config.sensors.bme680.presCorr();
 }
 
 float Sensors::get_bme680_iaq() {

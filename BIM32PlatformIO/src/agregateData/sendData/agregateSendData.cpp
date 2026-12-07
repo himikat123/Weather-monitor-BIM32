@@ -22,7 +22,7 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type, uint8_t wsensNu
             float dp = sensors.dewPoint(t, h);
             if(type == WEATHER_TEMP and validate.temp(t)) data = t;
             if(type == WEATHER_HUM and validate.hum(h)) data = h;
-            if(type == WEATHER_PRES and validate.pres(p)) data = p;
+            if(type == WEATHER_PRES and validate.presANY(p)) data = p;
             if(type == WEATHER_WIND_SPEED and validate.windSpeed(ws)) data = ws;
             if(type == WEATHER_WIND_DIR and validate.windDir(wd)) data = wd;
             if(type == WEATHER_ABS_HUM and validate.absoluteHum(ah)) data = ah;
@@ -50,7 +50,7 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type, uint8_t wsensNu
                 float dp = sensors.dewPoint(t0, hum);
                 if(wsensType <= WSENSOR_TEMP and validate.temp(temp)) data = temp;
                 if(wsensType == WSENSOR_HUM and validate.hum(hum)) data = hum;
-                if(wsensType == WSENSOR_PRES and validate.pres(pres)) data = pres;
+                if(wsensType == WSENSOR_PRES and validate.presANY(pres)) data = pres;
                 if(wsensType == WSENSOR_WIND_SPEED and validate.windSpeed(windSpeed)) data = windSpeed;
                 if(wsensType == WSENSOR_WIND_DIR and validate.windDir(pres)) data = windDir;
                 if(wsensType == WSENSOR_LIGHT and validate.light(light)) data = light;
@@ -75,7 +75,7 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type, uint8_t wsensNu
             float dp = sensors.dewPoint(t, h);
             if(type == BME280_TEMP and validate.temp(t)) data = t;
             if(type == BME280_HUM and validate.hum(h)) data = h;
-            if(type == BME280_PRES and validate.pres(p)) data = p;
+            if(type == BME280_PRES and validate.presANY(p)) data = p;
             if(type == BME280_ABS_HUM and validate.absoluteHum(ah)) data = ah;
             if(type == BME280_DEW_POINT and validate.dewPoint(dp, t)) data = dp;
         }; break;
@@ -83,7 +83,7 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type, uint8_t wsensNu
             float t = sensors.get_bmp180_temp();
             float p = sensors.get_bmp180_pres();
             if(type == BMP180_TEMP and validate.temp(t)) data = t;
-            if(type == BMP180_PRES and validate.pres(p)) data = p;
+            if(type == BMP180_PRES and validate.presANY(p)) data = p;
         }; break;
         case SHT21_SOURCE: { // SHT21
             float t = sensors.get_sht21_temp();
@@ -135,7 +135,7 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type, uint8_t wsensNu
             float dp = sensors.dewPoint(t, h);
             if(type == BME680_TEMP and validate.temp(t)) data = t;
             if(type == BME680_HUM and validate.hum(h)) data = h;
-            if(type == BME680_PRES and validate.pres(p)) data = p;
+            if(type == BME680_PRES and validate.presANY(p)) data = p;
             if(type == BME680_IAQ and validate.iaq(i)) data = i;
             if(type == BME680_ABS_HUM and validate.absoluteHum(ah)) data = ah;
             if(type == BME680_DEW_POINT and validate.dewPoint(dp, t)) data = dp;

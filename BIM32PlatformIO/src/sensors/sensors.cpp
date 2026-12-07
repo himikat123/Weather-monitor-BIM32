@@ -76,6 +76,13 @@ float Sensors::dewPoint(float temp, float hum) {
 /*
  * Convert hPa to mmHg
  */
-float Sensors::mmHg(float pres) {
-    return pres * 0.750062;
+float Sensors::toMmHg(float pres) {
+    return pres * 0.750062F;
+}
+
+/*
+ * Convert mmHg to hPa
+ */
+float Sensors::toHPa(float pres) {
+    return pres * 1.333224F;
 }

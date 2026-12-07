@@ -74,7 +74,8 @@ class Sensors {
         void comfortDevices(bool heater, bool cooler, bool humidifier, bool dehumidifier, bool purifier);
         float absoluteHum(float temp, float hum);
         float dewPoint(float temp, float hum);
-        float mmHg(float pres);
+        float toMmHg(float pres);
+        float toHPa(float pres);
 
     private:
         Sensors() : 

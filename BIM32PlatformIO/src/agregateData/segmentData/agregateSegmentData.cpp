@@ -8,6 +8,7 @@
 #include "../../weather/weather.hpp"
 #include "../../cloud/thingspeak/thingspeak.hpp"
 #include "../../wsensor/wirelessSensor.hpp"
+#include "../../validation/validate.hpp"
 
 float AgregateSegmentData::slotData(uint8_t sensor, uint8_t type, uint8_t timeSlot, uint8_t dispNum, uint8_t* dType) {
     float data = UNDEFINED_FLOAT;
@@ -74,7 +75,9 @@ float AgregateSegmentData::slotData(uint8_t sensor, uint8_t type, uint8_t timeSl
         case THING_SOURCE: { // Thingspeak
             data = thingspeak.dataRelevance()
                 ? thingspeak.get_field(config.display.timeSlot.thing(timeSlot, dispNum))
-                : 40400.0;
+                : UNDEFINED_FLOAT;
+            if(config.units_pres() == HPA) if(validate.presMM(data)) data = sensors.toHPa(data);
+            if(config.units_pres() == MMHG) if(validate.presHPA(data)) data = sensors.toMmHg(data);
             if(type == 0) *dType = TEMP_TYPE;
             if(type == 1) *dType = HUM_TYPE;
             if(type == 2) *dType = PRES_TYPE;
@@ -82,15 +85,15 @@ float AgregateSegmentData::slotData(uint8_t sensor, uint8_t type, uint8_t timeSl
         case WEATHER_SOURCE: { // Weather
             bool dataRelevant = (now() - weather.get_currentUpdated() < 1200);
             if(type == 0) {
-                data = dataRelevant ? weather.get_currentTemp() : 40400.0;
+                data = dataRelevant ? weather.get_currentTemp() : UNDEFINED_FLOAT;
                 *dType = TEMP_TYPE;
             }
             if(type == 1) {
-                data = dataRelevant ? weather.get_currentHum() : 40400.0;
+                data = dataRelevant ? weather.get_currentHum() : UNDEFINED_FLOAT;
                 *dType = HUM_TYPE;
             }
             if(type == 2) {
-                data = dataRelevant ? weather.get_currentPres() : 40400.0;
+                data = dataRelevant ? weather.get_currentPres() : UNDEFINED_FLOAT;
                 *dType = PRES_TYPE;
             }
         }; break;
@@ -100,25 +103,25 @@ float AgregateSegmentData::slotData(uint8_t sensor, uint8_t type, uint8_t timeSl
             if(wsensType <= 4) {
                 data = wsensor.dataRelevance(wsensNum)
                     ? wsensor.get_temperature(wsensNum, wsensType)
-                    : 40400.0;
+                    : UNDEFINED_FLOAT;
                 *dType = TEMP_TYPE;
             }
             if(wsensType == 5) {
                 data = wsensor.dataRelevance(wsensNum)
                     ? wsensor.get_humidity(wsensNum)
-                    : 40400.0;
+                    : UNDEFINED_FLOAT;
                 *dType = HUM_TYPE;
             }
             if(wsensType == 6) {
                 data = wsensor.dataRelevance(wsensNum)
                     ? wsensor.get_pressure(wsensNum)
-                    : 40400.0;
+                    : UNDEFINED_FLOAT;
                 *dType = PRES_TYPE;
             }
             if(wsensType == 7) {
                 data = wsensor.dataRelevance(wsensNum)
                     ? wsensor.get_co2(wsensNum)
-                    : 40400.0;
+                    : UNDEFINED_FLOAT;
                 *dType = CO2_TYPE;
             }
         }; break;

@@ -15,10 +15,24 @@ bool Validate::hum(float h) {
 }
 
 /**
- * Validate if pressure is within the normal range
+ * Validate if pressure (in hPa) is within the normal range
  */
-bool Validate::pres(float p) {
-    return (p >= 400.0 and p <= 1200.0);
+bool Validate::presHPA(float p) {
+    return (p >= 791.0F && p <= 1200.0F);
+}
+
+/**
+ * Validate if pressure (in mmHg) is within the normal range
+ */
+bool Validate::presMM(float p) {
+    return (p >= 300.0F && p <= 790.0F);
+}
+
+/**
+ * Validate if pressure (in hPa or in mmHg) is within the normal range
+ */
+bool Validate::presANY(float p) {
+    return presHPA(p) || presMM(p);
 }
 
 /**

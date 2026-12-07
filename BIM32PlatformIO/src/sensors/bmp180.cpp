@@ -31,6 +31,8 @@ float Sensors::get_bmp180_temp() {
 }
 
 float Sensors::get_bmp180_pres() {
-    float pres = state.bmp180.pres;
-    return (config.units_pres() ? pres : mmHg(pres)) + config.sensors.bmp180.presCorr();
+    return (config.units_pres() == HPA 
+        ? state.bmp180.pres 
+        : toMmHg(state.bmp180.pres)
+    ) + config.sensors.bmp180.presCorr();
 }

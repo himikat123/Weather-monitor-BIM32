@@ -12,7 +12,9 @@ class Validate {
 
         bool temp(float t);
         bool hum(float h);
-        bool pres(float p);
+        bool presHPA(float p);
+        bool presMM(float p);
+        bool presANY(float p);
         bool windSpeed(float w);
         bool windDir(int w);
         bool light(float l);

@@ -8,7 +8,7 @@
  */
 void SegmentDisplay::_pres(float pres, int* segImg) {
     int p = round(pres);
-    bool valid = validate.pres(pres);
+    bool valid = config.units_pres() == HPA ? validate.presHPA(pres) : validate.presMM(pres);
     uint8_t p1000 = valid ? floor(p / 1000) : SYMB_MINUS;
     uint8_t p100 = valid ? floor(p % 1000 / 100) : SYMB_MINUS;
     uint8_t p10 = valid ? floor(p % 100 / 10) : SYMB_MINUS;

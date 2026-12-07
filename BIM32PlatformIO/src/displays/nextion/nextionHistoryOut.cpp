@@ -33,7 +33,7 @@ void Nextion::_historyOut() {
 
             // pressure
             float pr = thingspeak.get_historyField(2, i);
-            int p = round(config.units_pres() == HPA ? pr : sensors.mmHg(pr));
+            int p = round(pr);
             p = std::clamp(p, 0, 9999);
             sprintf(buf, "%04d", p);
             for(uint8_t k=0; k<4; k++) dat[7 + k] = buf[k];
