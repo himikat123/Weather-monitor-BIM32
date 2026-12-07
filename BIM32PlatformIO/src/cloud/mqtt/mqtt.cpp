@@ -10,16 +10,23 @@
  */
 void MQTT::init() {
     mqttClient.setServer(config.cloud.mqttSend.broker(), config.cloud.mqttSend.port());
+    mqttClient.setSocketTimeout(3);
 }
 
 /**
  * MQTT client loop
  */
 bool MQTT::loop() {
+    static unsigned long lastMqttReconnect = 0;
+
     if(!mqttClient.connected()) {
-        _reconnect();
-    }
-    mqttClient.loop();
+        if(millis() - lastMqttReconnect > 15000 || lastMqttReconnect == 0) {
+            lastMqttReconnect = millis();
+            _reconnect();
+        }
+    } 
+    else mqttClient.loop();
+
     return mqttClient.connected();
 }
 
@@ -44,9 +51,15 @@ void MQTT::_reconnect() {
  * Send data via MQTT
  */
 void MQTT::send() {
+    if(!mqttClient.connected()) return;
+
     bool result = false;
     for(unsigned int i=0; i<12; i++) {
-        result |= _sendSensorData(i); 
+        if(_sendSensorData(i)) {
+            result = true;
+            mqttClient.loop();
+            vTaskDelay(pdMS_TO_TICKS(10)); 
+        }
     }
     Serial.println(result ? "sent" : "error");
 }

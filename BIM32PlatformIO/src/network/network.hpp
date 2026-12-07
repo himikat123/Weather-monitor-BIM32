@@ -5,7 +5,8 @@ class Network {
     private:
         Network() {}
 
-        bool _needToPing = true;
+        volatile bool _scanRequested = false;
+
         void _connecting(uint8_t num);
 
     public:
@@ -14,14 +15,16 @@ class Network {
             return instance;
         }
 
-     Network(const Network&) = delete;
+        Network(const Network&) = delete;
         void operator=(const Network&) = delete;
 
-        void setNeedToPing();
         bool isConnected();
         void connect();
         void runAccessPoint();
-        void scanNetworks();
+        void startAsyncScan();
+        void checkAsyncScan();
+        void requestScan();
+        void handleScan();
 };
 
 inline Network& network = Network::getInstance();

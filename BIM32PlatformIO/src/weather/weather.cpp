@@ -11,16 +11,16 @@
  */
 unsigned int Weather::_convertIcon(int code) {
     switch(code) {
-        case 1: return 1; break;
-        case 2: return 2; break;
-        case 3: return 2; break;
-        case 4: return 3; break;
-        case 9: return 4; break;
-        case 10: return 5; break;
-        case 11: return 6; break;
-        case 13: return 7; break;
-        case 50: return 8; break;
-        default: return 0; break;
+        case 1: return 1;
+        case 2: return 2;
+        case 3: return 2;
+        case 4: return 3;
+        case 9: return 4;
+        case 10: return 5;
+        case 11: return 6;
+        case 13: return 7;
+        case 50: return 8;
+        default: return 0;
     }
 }
 

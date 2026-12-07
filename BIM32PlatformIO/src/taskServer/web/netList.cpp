@@ -8,7 +8,7 @@
  */
 void TaskServer::_webNetlist() {
     if(_webIsLogged(true)) {
-        network.scanNetworks();
+        network.requestScan();
         _server.send(200, "text/plain", "OK");
     }
 }

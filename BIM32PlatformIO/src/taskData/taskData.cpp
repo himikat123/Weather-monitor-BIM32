@@ -37,7 +37,7 @@ void TaskData::_run() {
 
     mqtt.init();
 
-    network.scanNetworks();
+    network.startAsyncScan();
 
     while(1) {
         if(digitalRead(SETTINGS_BUTTON_PIN) == 0) network.runAccessPoint(); // Enter access point mode if "Settings" button is pressed
@@ -60,7 +60,7 @@ void TaskData::_run() {
             _updateHistoryRepository();
         }
 
-        network.setNeedToPing();
+        network.handleScan();
 
         vTaskDelay(50);
     }

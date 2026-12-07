@@ -25,7 +25,7 @@ String Thingspeak::_historyFieldPrepare(unsigned int fieldNum) {
             fields = field + String(weather.get_currentHum());
     }
     if(config.cloud.history.fields(fieldNum) == 1 and fieldNum == 2) {                    // Weather Pressure
-        if(validate.pres(weather.get_currentPres())) 
+        if(validate.presANY(weather.get_currentPres())) 
             fields = field + String(weather.get_currentPres());
     }
                                                                                     // Wireless sensor
@@ -39,7 +39,7 @@ String Thingspeak::_historyFieldPrepare(unsigned int fieldNum) {
             float co2 = wsensor.get_co2(wsensNum);
             if((fieldNum == 0 or fieldNum == 3) and validate.temp(temp)) fields = field + String(temp);
             if((fieldNum == 1 or fieldNum == 4) and validate.hum(hum)) fields = field + String(hum);
-            if(fieldNum == 2 and validate.pres(pres)) fields = field + String(pres);
+            if(fieldNum == 2 and validate.presANY(pres)) fields = field + String(pres);
             if(fieldNum == 6 and validate.co2(co2)) fields = field + String(co2);
         }
     }
@@ -60,7 +60,7 @@ String Thingspeak::_historyFieldPrepare(unsigned int fieldNum) {
     }
 
     if(config.cloud.history.fields(fieldNum) == 4 and fieldNum == 2) {                    // BME280 Pressure
-        if(validate.pres(sensors.get_bme280_pres()))
+        if(validate.presANY(sensors.get_bme280_pres()))
             fields = field + String(sensors.get_bme280_pres());
     }
 
@@ -70,7 +70,7 @@ String Thingspeak::_historyFieldPrepare(unsigned int fieldNum) {
     }
 
     if(config.cloud.history.fields(fieldNum) == 5 and fieldNum == 2) {                    // BMP180 Pressure
-        if(validate.pres(sensors.get_bmp180_pres())) 
+        if(validate.presANY(sensors.get_bmp180_pres())) 
             fields = field + String(sensors.get_bmp180_pres());
     }
 
@@ -110,7 +110,7 @@ String Thingspeak::_historyFieldPrepare(unsigned int fieldNum) {
     }
 
     if(config.cloud.history.fields(fieldNum) == 6 and fieldNum == 2) {                    // BME680 Pressure
-        if(validate.pres(sensors.get_bme680_pres()))
+        if(validate.presANY(sensors.get_bme680_pres()))
             fields = field + String(sensors.get_bme680_pres());
     }
 

@@ -15,19 +15,24 @@ void Weather::_updateGismeteo() {
     String lng = config.lang();
     if(lng == "de" || lng == "bg" || lng == "es") lng = "en";
 
-    String url = "http://services.gismeteo.net/inform-service/inf_chrome/forecast/?lang=";
+    String url;
+    url.reserve(120);
+    url = "http://services.gismeteo.net/inform-service/inf_chrome/forecast/?lang=";
     url += lng;
     url += "&city=";
     url += String(config.weather.cityid());
 
-    //Serial.print("URL: "); Serial.println(url);
     WiFiClient client;
     HTTPClient http;
-    http.end(); 
+    http.setConnectTimeout(5000);
+    http.setTimeout(5000);
 
-    if(!http.begin(client, url)) return;
+    if(!http.begin(client, url)) {
+        Serial.println("Gismeteo: http.begin failed");
+        return;
+    }
+    
     http.addHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
-    http.setTimeout(5000); 
 
     int httpCode = http.GET();
 
@@ -40,9 +45,11 @@ void Weather::_updateGismeteo() {
         state.weather.updated = true;
         Serial.print("Current weather updated successfully at: ");
         Serial.printf("%02d:%02d:%02d\r\n", hour(), minute(), second());
-    }
+    } 
     else Serial.printf("Weather update error: %d\n", httpCode);
+    
     http.end();
+    client.stop();
 }
 
 void Weather::_parseGismeteoStream(WiFiClient* stream) {
@@ -51,15 +58,18 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
     bool insideDayBlock = false;
     unsigned int dayNr = 0;
     unsigned int forecastCount = 0;
+    const unsigned int maxHourlySlots = DAYS * 8;
     time_t current = now(); 
-    time_t midnight = previousMidnight(current); 
+    time_t midnight = previousMidnight(current);
+    char todayDate[11] = "";
+    snprintf(todayDate, sizeof(todayDate), "%04d-%02d-%02d", year(), month(), day());
 
-    stream->setTimeout(2000);
+    stream->setTimeout(2);
 
     while(stream->connected() || stream->available()) {
         int retry = 0;
         while(!stream->available() && stream->connected() && retry < 50) {
-            vTaskDelay(10);
+            vTaskDelay(pdMS_TO_TICKS(10));
             retry++;
         }
 
@@ -75,7 +85,7 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
             currentBlockType = "fact";
             time_t sunrise = _getXmlAttr(block, "sunrise").toInt();
             time_t sunset  = _getXmlAttr(block, "sunset").toInt();
-            state.weather.isDay = (sunrise <= now() && now() <= sunset) ? true : false;
+            state.weather.isDay = (sunrise <= now() && now() <= sunset);
         }
         else if(block.indexOf("<forecast") != -1) {
             currentBlockType = "forecast";
@@ -106,9 +116,8 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
 
                 if(config.lang() == "de" || config.lang() == "bg" || config.lang() == "es") {
                     int descIdx = _getDescIdxFromIcon(iconId);
-                    strncpy(state.weather.descript, lang.weatherDescription(descIdx), sizeof(state.weather.descript) - 1);
-                    state.weather.descript[sizeof(state.weather.descript) - 1] = '\0';
-                }
+                    strlcpy(state.weather.descript, lang.weatherDescription(descIdx), sizeof(state.weather.descript));
+                } 
                 else {
                     desc.toCharArray(state.weather.descript, sizeof(state.weather.descript));
                 }
@@ -116,18 +125,20 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
                 state.weather.time = now();
             }
             else if(currentBlockType == "forecast") {
-                int hourIconId = _convertGismeteoIcon(icon);
-                unsigned long offsetSeconds = forecastCount * 10800UL;
-                time_t targetTimestamp = midnight + offsetSeconds;
-                
-                state.weather.hourly.date[forecastCount] = targetTimestamp;
-                state.weather.hourly.icon[forecastCount] = hourIconId;
-                state.weather.hourly.temp[forecastCount] = temp.toFloat();
-                state.weather.hourly.pres[forecastCount] = pressure.toFloat() / 0.750062;
-                state.weather.hourly.windSpeed[forecastCount] = windSpeed.toFloat();
-                state.weather.hourly.windDir[forecastCount] = _parseGismeteoWindDir(windDirId.toInt());
-                state.weather.hourly.prec[forecastCount] = precip.toFloat();
-                forecastCount++;
+                if(forecastCount < maxHourlySlots) {
+                    int hourIconId = _convertGismeteoIcon(icon);
+                    unsigned long offsetSeconds = forecastCount * 10800UL;
+                    time_t targetTimestamp = midnight + offsetSeconds;
+                    
+                    state.weather.hourly.date[forecastCount]      = targetTimestamp;
+                    state.weather.hourly.icon[forecastCount]      = hourIconId;
+                    state.weather.hourly.temp[forecastCount]      = temp.toFloat();
+                    state.weather.hourly.pres[forecastCount]      = pressure.toFloat() / 0.750062;
+                    state.weather.hourly.windSpeed[forecastCount] = windSpeed.toFloat();
+                    state.weather.hourly.windDir[forecastCount]   = _parseGismeteoWindDir(windDirId.toInt());
+                    state.weather.hourly.prec[forecastCount]      = precip.toFloat();
+                    forecastCount++;
+                }
             }
         }
         else if(block.indexOf("<day") != -1) {
@@ -141,13 +152,13 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
                     state.weather.daily.tMax[dayNr] = _getXmlAttr(block, "tmax").toFloat();
                     state.weather.daily.tMin[dayNr] = _getXmlAttr(block, "tmin").toFloat();
                     state.weather.daily.wind[dayNr] = _getXmlAttr(block, "wsmax").toFloat();
-                    state.weather.daily.icon[dayNr++] = dayIconId;
+                    state.weather.daily.icon[dayNr] = dayIconId;
+                    dayNr++;
                 }
             }
         }
     }
 }
-
 
 String Weather::_getXmlAttr(const String& block, const String& attrName) {
     String searchStr = attrName + "=\"";

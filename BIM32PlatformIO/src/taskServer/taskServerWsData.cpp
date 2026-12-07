@@ -9,7 +9,6 @@
 
 void TaskServer::_wsData() {
     JsonDocument doc;
-    JsonObject root = doc.to<JsonObject>();
 
     if(_websocket.available()) {
         String msg = _websocket.read();
@@ -21,13 +20,14 @@ void TaskServer::_wsData() {
     }
 
     doc["runtime"] = esp_timer_get_time() / 1000000ULL;
-    doc["heap"] = ESP.getFreeHeap();
-    doc["time"] = now();
+    doc["heap"]    = ESP.getFreeHeap();
+    doc["time"]    = now();
 
-    JsonArray dispState = root.createNestedArray("dispState");
+    JsonArray dispState = doc["dispState"].to<JsonArray>();
     dispState.add(state.disp_on_off[0] ? 1 : 0);
     dispState.add(state.disp_on_off[1] ? 1 : 0);
 
+    JsonObject root = doc.as<JsonObject>();
     updateIfNeeded(state.network, root);
     updateIfNeeded(state.bme280, root);
     updateIfNeeded(state.bmp180, root);
@@ -43,7 +43,8 @@ void TaskServer::_wsData() {
     updateIfNeeded(state.wsensor, root);
     updateIfNeeded(state.filesystem, root);
 
-    String data = "";
-    serializeJson(root, data);
+    String data;
+    data.reserve(1024);
+    serializeJson(doc, data);
     _websocket.sendJson(data);
 }

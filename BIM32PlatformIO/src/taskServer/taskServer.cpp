@@ -1,6 +1,7 @@
 #include <Arduino.h>
 
 #include "./taskServer.hpp"
+#include "../network/network.hpp"
 #include "./sensors/sensors.hpp"
 
 TaskServer::TaskServer() : 
@@ -90,6 +91,8 @@ void TaskServer::_taskWrapper(void* pvParameters) {
 }
 
 void TaskServer::_run() {
+    static unsigned long lastFsUpdate = 0;
+
     while(1) {
         _server.handleClient();
         _websocket.loop();
@@ -101,8 +104,11 @@ void TaskServer::_run() {
             }
         }
 
-        _fsInfoUpdate();
+        if(millis() - lastFsUpdate >= 5000) {
+            lastFsUpdate = millis();
+            _fsInfoUpdate();
+        }
         
-        vTaskDelay(10);
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }

@@ -13,10 +13,9 @@
 void TimeNTP::syncNTP(void) {
     if(state.net_connected) {
         configTime(config.clock.utc() * 3600, 0, config.clock.ntp());
-        vTaskDelay(pdMS_TO_TICKS(2000));
 
         struct tm tmstruct;
-        if(getLocalTime(&tmstruct)) {
+        if(getLocalTime(&tmstruct, 3000)) {
             setTime(tmstruct.tm_hour, tmstruct.tm_min, tmstruct.tm_sec, tmstruct.tm_mday, tmstruct.tm_mon + 1, tmstruct.tm_year + 1900);
             if(config.clock.dlst() && isSummertime()) adjustTime(3600);
 
