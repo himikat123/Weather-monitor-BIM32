@@ -112,7 +112,7 @@ To flash **ESP32**:
 3. Select the firmware binaries (located in the bin folder) and the addresses as in the screenshot. And the COM port number
 4. Press the Start button in the flashing program and the Settings button on the device (the BOOT button on the ESP32 module). Keep the Settings button pressed until the flashing process starts.
 
-<p align="center"><img src="img/flash_download_tool.png" width="400" alt="weather monitor BIM32 flashing"></p>
+<p align="center"><img src="bin/flash_download_tool.png" width="400" alt="weather monitor BIM32 flashing"></p>
 
 After the flashing **the weather monitor** needs to be configured. An unconfigured device turns on the access point (creates a WiFi network) **BIM32** with the default network password **1234567890**. And in the future, to turn it on again, you need to press and hold the **Settings** button until the access point symbol appears on the screen instead of the antenna symbol. After connecting a laptop or smartphone to the **BIM32** network, open a browser and navigate to **http://192.168.4.1**. Enter login **admin** and password **1111** to open the settings page. In the future, for security reasons, it is recommended to change the default login and password.
 
