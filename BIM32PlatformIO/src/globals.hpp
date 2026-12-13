@@ -3,7 +3,7 @@
 #include <Arduino.h>
 #include <freertos/queue.h>
 
-#define FW "v6.0c"                    // Firmware version
+#define FW "v6.0"                    // Firmware version
 
 #define ALARMS              12       // Number of alarms
 

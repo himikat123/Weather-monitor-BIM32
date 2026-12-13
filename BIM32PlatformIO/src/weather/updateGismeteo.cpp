@@ -22,6 +22,11 @@ void Weather::_updateGismeteo() {
     url += "&city=";
     url += String(config.weather.cityid());
 
+    if(state.debugWether) {
+        Serial.print("URL: ");
+        Serial.println(url);
+    }
+
     WiFiClient client;
     HTTPClient http;
     http.setConnectTimeout(5000);
@@ -31,7 +36,7 @@ void Weather::_updateGismeteo() {
         Serial.println("Gismeteo: http.begin failed");
         return;
     }
-    
+
     http.addHeader("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
 
     int httpCode = http.GET();
@@ -45,9 +50,9 @@ void Weather::_updateGismeteo() {
         state.weather.updated = true;
         Serial.print("Current weather updated successfully at: ");
         Serial.printf("%02d:%02d:%02d\r\n", hour(), minute(), second());
-    } 
+    }
     else Serial.printf("Weather update error: %d\n", httpCode);
-    
+
     http.end();
     client.stop();
 }
@@ -60,11 +65,11 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
     unsigned int forecastCount = 0;
     const unsigned int maxHourlySlots = DAYS * 8;
     time_t current = now(); 
-    time_t midnight = previousMidnight(current);
+    time_t midnight = previousMidnight(current); 
     char todayDate[11] = "";
     snprintf(todayDate, sizeof(todayDate), "%04d-%02d-%02d", year(), month(), day());
 
-    stream->setTimeout(2);
+    stream->setTimeout(5);
 
     while(stream->connected() || stream->available()) {
         int retry = 0;
@@ -81,7 +86,13 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
         if(block.length() == 0) continue;
         if(block.indexOf("</weather") != -1 || block.indexOf("</location") != -1) break;
 
-        if(block.indexOf("<fact") != -1) {
+        if(block.indexOf("<location") != -1) {
+            String curTime = _getXmlAttr(block, "cur_time");
+            if(curTime.length() >= 10) {
+                strlcpy(todayDate, curTime.substring(0, 10).c_str(), sizeof(todayDate));
+            }
+        }
+        else if(block.indexOf("<fact") != -1) {
             currentBlockType = "fact";
             time_t sunrise = _getXmlAttr(block, "sunrise").toInt();
             time_t sunset  = _getXmlAttr(block, "sunset").toInt();
@@ -95,14 +106,14 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
             currentBlockType = "";
         }
         else if(block.indexOf("<values") != -1 && currentBlockType != "") {
-            String temp = _getXmlAttr(block, "t");
-            String pressure = _getXmlAttr(block, "p");
-            String humidity = _getXmlAttr(block, "hum");
+            String temp      = _getXmlAttr(block, "t");
+            String pressure  = _getXmlAttr(block, "p");
+            String humidity  = _getXmlAttr(block, "hum");
             String windSpeed = _getXmlAttr(block, "ws");
             String windDirId = _getXmlAttr(block, "wd");
-            String desc = _getXmlAttr(block, "descr");
-            String icon = _getXmlAttr(block, "icon");
-            String precip = _getXmlAttr(block, "pr");
+            String desc      = _getXmlAttr(block, "descr");
+            String icon      = _getXmlAttr(block, "icon");
+            String precip    = _getXmlAttr(block, "pr");
 
             if(currentBlockType == "fact") {
                 state.weather.temp       = temp.toFloat();
@@ -117,7 +128,7 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
                 if(config.lang() == "de" || config.lang() == "bg" || config.lang() == "es") {
                     int descIdx = _getDescIdxFromIcon(iconId);
                     strlcpy(state.weather.descript, lang.weatherDescription(descIdx), sizeof(state.weather.descript));
-                } 
+                }
                 else {
                     desc.toCharArray(state.weather.descript, sizeof(state.weather.descript));
                 }
@@ -143,18 +154,17 @@ void Weather::_parseGismeteoStream(WiFiClient* stream) {
         }
         else if(block.indexOf("<day") != -1) {
             String dayDate = _getXmlAttr(block, "date");
-            if(dayDate != "") {
+            String tmaxStr = _getXmlAttr(block, "tmax");
+            if(dayDate >= String(todayDate) && tmaxStr != "" && dayNr < DAYS) {
                 if(!insideDayBlock) insideDayBlock = true;
                 String dayIconRaw = _getXmlAttr(block, "icon");
                 int dayIconId = _convertGismeteoIcon(dayIconRaw);
 
-                if(dayNr < DAYS) {
-                    state.weather.daily.tMax[dayNr] = _getXmlAttr(block, "tmax").toFloat();
-                    state.weather.daily.tMin[dayNr] = _getXmlAttr(block, "tmin").toFloat();
-                    state.weather.daily.wind[dayNr] = _getXmlAttr(block, "wsmax").toFloat();
-                    state.weather.daily.icon[dayNr] = dayIconId;
-                    dayNr++;
-                }
+                state.weather.daily.tMax[dayNr] = tmaxStr.toFloat();
+                state.weather.daily.tMin[dayNr] = _getXmlAttr(block, "tmin").toFloat();
+                state.weather.daily.wind[dayNr] = _getXmlAttr(block, "wsmax").toFloat();
+                state.weather.daily.icon[dayNr] = dayIconId;
+                dayNr++;
             }
         }
     }
