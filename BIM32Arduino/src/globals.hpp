@@ -1,0 +1,1 @@
+#define FW "v6.0a"                    // Firmware version
