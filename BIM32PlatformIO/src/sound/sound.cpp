@@ -71,6 +71,7 @@ void Sound::play(unsigned int folder, unsigned int track) {
                 vTaskDelay(1000);
                 break;
             }
+            vTaskDelay(10);
         }
     }
 }

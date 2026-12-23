@@ -34,12 +34,9 @@ void Weather::_updateOpenMeteoDaily() {
             JsonDocument forecast;
             DeserializationError errorForecast;
 
-            if(state.debugWether) {
-                String httpData = clientDaily.getString();
-                Serial.println(httpData);
-                errorForecast = deserializeJson(forecast, httpData);
-            } 
-            else errorForecast = deserializeJson(forecast, clientDaily.getStream());
+            String httpData = clientDaily.getString();
+            if(state.debugWether) Serial.println(httpData);
+            errorForecast = deserializeJson(forecast, httpData);
 
             if(errorForecast) {
                 Serial.println("Open-meteo.com: daily forecast deserialization error");

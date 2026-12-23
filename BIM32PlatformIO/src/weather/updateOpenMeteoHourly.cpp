@@ -45,12 +45,9 @@ void Weather::_updateOpenMeteoHourly() {
             JsonDocument forecast;
             DeserializationError errorForecast;
 
-            if(state.debugWether) {
-                String httpData = clientHourly.getString();
-                Serial.println(httpData);
-                errorForecast = deserializeJson(forecast, httpData, DeserializationOption::Filter(filter));
-            } 
-            else errorForecast = deserializeJson(forecast, clientHourly.getStream(), DeserializationOption::Filter(filter));
+            String httpData = clientHourly.getString();
+            if(state.debugWether) Serial.println(httpData);
+            errorForecast = deserializeJson(forecast, httpData, DeserializationOption::Filter(filter));
 
             if(errorForecast) {
                 Serial.println("Open-meteo.com: hourly forecast deserialization error");
