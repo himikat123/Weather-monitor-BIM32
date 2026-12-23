@@ -90,7 +90,7 @@ void setup() {
     network.connect();
 
     taskData.start("TaskData", 32768, 1, 1);
-    taskServer.start("TaskServer", 16384, 1, 1);
+    taskServer.start("TaskServer", 8192, 1, 1);
 }
 
 void loop() {}

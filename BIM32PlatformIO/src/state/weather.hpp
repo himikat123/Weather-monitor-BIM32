@@ -7,7 +7,7 @@ struct WeatherState {
     float temp = 40400.0;
     float hum = 40400.0;
     float pres = 40400.0;
-    unsigned int icon = 1;
+    unsigned int icon = 100;
     bool isDay = true;
     char descript[128] = "----";
     time_t time = 0;

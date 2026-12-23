@@ -79,9 +79,7 @@ void Weather::update() {
 
     if(url == "") return;
 
-    if(state.debugWether) {
-        Serial.println(url);
-    }
+    if(state.debugWether) Serial.println(url);
 
     HTTPClient clientWeather;
     clientWeather.setConnectTimeout(5000);
@@ -93,12 +91,9 @@ void Weather::update() {
             JsonDocument weather;
             DeserializationError errorWeather;
 
-            if(state.debugWether) {
-                String httpData = clientWeather.getString();
-                Serial.println(httpData);
-                errorWeather = deserializeJson(weather, httpData);
-            } 
-            else errorWeather = deserializeJson(weather, clientWeather.getStream());
+            String httpData = clientWeather.getString();
+            if(state.debugWether) Serial.println(httpData);
+            errorWeather = deserializeJson(weather, httpData);
 
             if(errorWeather) {
                 Serial.println("Current weather deserialization error");
@@ -160,9 +155,7 @@ void Weather::update() {
             if(config.weather.provider() == OPEN_METEO) {
                 _updateOpenMeteoDaily();
                 vTaskDelay(pdMS_TO_TICKS(100));
-                if(config.display.model(DISPLAY_1) == 0 || config.display.model(DISPLAY_1) == 2) {
-                    _updateOpenMeteoHourly();
-                }
+                _updateOpenMeteoHourly();
             }
     #if !defined(BIM32_CYD)
         }

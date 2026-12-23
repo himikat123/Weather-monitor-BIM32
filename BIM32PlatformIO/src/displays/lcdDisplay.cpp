@@ -17,7 +17,7 @@ void LcdDisplay::_getData() {
     _tDay = day();
     _tMonth = month();
     _tYear = year();
-    _rssi = WiFi.RSSI();
+    _rssi = state.network.sig;
     _netLogo = state.apMode ? "Access Point" : "WiFi";
     _netSsid = state.apMode ? config.accessPoint.ssid() : WiFi.SSID();
     _netRssi = state.apMode ? "100%" : String(_rssi) + "dBm";

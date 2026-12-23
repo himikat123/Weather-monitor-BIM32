@@ -44,8 +44,8 @@ bool TaskServer::start(const char* name, uint32_t stackSize, UBaseType_t priorit
     _server.on("/esp/delete",        HTTP_POST, [this]() { _webFileDelete(); });
     _server.on("/esp/rename",        HTTP_POST, [this]() { _webFileRename(); });
     _server.on("/esp/fileUpload",    HTTP_POST, [this]() { _server.send(200, "text/plain", ""); }, [this]() { _webFileUpload(); });
+    _server.on("/description.xml",   HTTP_GET,  [this]() { _server.send(200, "text/xml", SSDP.getSchema()); });
     _server.onNotFound([this]() { if(!_webGetFile(_server.uri())) { _server.send(404, "text/plain", "FileNotFound"); }});
-    _server.on("/description.xml",   HTTP_GET, [this]() { WebServer& server = _server; SSDP.getSchema(); });
 
     MDNS.begin("bim32");
 
@@ -109,6 +109,6 @@ void TaskServer::_run() {
             _fsInfoUpdate();
         }
         
-        vTaskDelay(pdMS_TO_TICKS(10));
+        vTaskDelay(10);
     }
 }

@@ -45,12 +45,9 @@ void Weather::_updateWeatherbitDaily(void) {
             JsonDocument forecast;
             DeserializationError errorForecast;
 
-            if(state.debugWether) {
-                String httpData = clientDaily.getString();
-                Serial.println(httpData);
-                errorForecast = deserializeJson(forecast, httpData, DeserializationOption::Filter(filter));
-            } 
-            else errorForecast = deserializeJson(forecast, clientDaily.getStream(), DeserializationOption::Filter(filter));
+            String httpData = clientDaily.getString();
+            if(state.debugWether) Serial.println(httpData);
+            errorForecast = deserializeJson(forecast, httpData, DeserializationOption::Filter(filter));
 
             if(errorForecast) {
                 Serial.println("Weatherbit.io: daily forecast deserialization error");
