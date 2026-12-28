@@ -48,5 +48,4 @@ def merge_bin(source, target, env):
     env.Execute(" ".join(f'"{c}"' if " " in c else c for c in cmd))
     print(f"SUCCESS: Merged firmware saved to {output_bin}")
 
-
 env.AddPostAction("$BUILD_DIR/${PROGNAME}.bin", merge_bin)
