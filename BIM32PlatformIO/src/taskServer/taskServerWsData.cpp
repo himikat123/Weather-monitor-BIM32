@@ -33,6 +33,7 @@ void TaskServer::_wsData() {
     updateIfNeeded(state.bmp180, root);
     updateIfNeeded(state.sht21, root);
     updateIfNeeded(state.dht22, root);
+    updateIfNeeded(state.ds18b20, root);
     updateIfNeeded(state.esp32core, root);
     updateIfNeeded(state.max44009, root);
     updateIfNeeded(state.bh1750, root);

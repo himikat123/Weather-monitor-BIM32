@@ -30,5 +30,4 @@ void ILI9341::_showForecastIcons() {
             _prevIcons[i] = _icons[i];
         }
     }
-    _forced = false;
 }

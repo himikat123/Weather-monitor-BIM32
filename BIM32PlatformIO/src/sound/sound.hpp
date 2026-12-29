@@ -17,7 +17,7 @@ class Sound {
         void init(void);
         void volume(unsigned int vol);
         void equalizer(unsigned int eq);
-        void play(unsigned int folder, unsigned int track);
+        void play(unsigned int folder, unsigned int track, uint32_t hourlyStart = 0);
         void stopPlaying(void);
         void hourlySignal(void);
         void alarm(void);
@@ -30,15 +30,15 @@ class Sound {
 
         bool _isAllowed();
         bool _hourlyCheck();
-        void _playHourlySignal();
         void _initRMT();
         void _reset();
         uint16_t _chckSum(uint8_t *sdata);
         void _sendCommand(uint8_t command, uint8_t hByte, uint8_t lByte);
         void _sendRmt(const uint8_t *data, size_t len);
 
+        static constexpr uint32_t HOURLY_START_WINDOW_SECONDS = 5;
         unsigned int _alarm_rang = 60;
-        unsigned int _hourly_rang = 0;
+        uint32_t _hourly_rang = 0;
         int _prevTempLevel = TEMP_COMFORTABLE;
         int _prevHumLevel = HUM_COMFORTABLE;
         unsigned int _prevAirLevel = AIR_CLEAN;

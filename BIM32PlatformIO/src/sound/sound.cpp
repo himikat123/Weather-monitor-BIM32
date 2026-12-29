@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <TimeLib.h>
 
 #include "./sound.hpp"
 #include "../globals.hpp"
@@ -35,7 +36,7 @@ void Sound::equalizer(unsigned int eq) {
  * @param folder number
  * @param track number
  */
-void Sound::play(unsigned int folder, unsigned int track) {
+void Sound::play(unsigned int folder, unsigned int track, uint32_t hourlyStart) {
     if(!state.mp3_found) return;
 
     equalizer(config.sound.eq());
@@ -59,12 +60,20 @@ void Sound::play(unsigned int folder, unsigned int track) {
     }
 
     for(uint8_t i=0; i<5; i++) {
+        if(hourlyStart) {
+            const uint32_t current = now();
+            if(current < hourlyStart || current - hourlyStart >= HOURLY_START_WINDOW_SECONDS) return;
+        }
         _sendCommand(0x0F, folder, track);
         time_t mils = millis();
         while(1) {
             if(!digitalRead(MP3_BUSY_PIN)) {
                 i = 5;
                 break;
+            }
+            if(hourlyStart) {
+                const uint32_t current = now();
+                if(current < hourlyStart || current - hourlyStart >= HOURLY_START_WINDOW_SECONDS) return;
             }
             if(millis() - mils > 10000) {
                 _reset();
@@ -90,7 +99,7 @@ bool Sound::_isAllowed() {
     if(state.mp3_found and digitalRead(MP3_BUSY_PIN)) {
         switch(config.sound.hourly()) {
             case 0: return true;
-            case 2: if(weather.get_isDay()) return true;
+            case 2: return weather.get_isDay();
             case 3: return _hourlyCheck();
             default: return false;
         }
