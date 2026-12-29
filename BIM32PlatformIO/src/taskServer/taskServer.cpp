@@ -63,7 +63,7 @@ bool TaskServer::start(const char* name, uint32_t stackSize, UBaseType_t priorit
     SSDP.setSerialNumber(chipId);
     SSDP.setURL("/");
     SSDP.setModelName("BIM32");
-    SSDP.setModelNumber(FW); // FW должен быть виден (из globals или config)
+    SSDP.setModelNumber(FW);
     SSDP.setModelURL("https://radiokot.ru/artfiles/6571/");
     SSDP.setManufacturer("himikat123@gmail.com");
     SSDP.setManufacturerURL("https://github.com/himikat123/Weather-monitor-BIM32");
