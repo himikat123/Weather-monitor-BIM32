@@ -124,7 +124,7 @@ float AgregateSendData::sendingData(uint8_t field, uint8_t type, uint8_t wsensNu
         case ESP32_SOURCE: { // ESP32
             float t = sensors.get_esp32_temp();
             if(type == ESP32_TEMP and validate.temp(t)) data = t;
-            if(type == ESP32_RUNTIME) data = esp_timer_get_time() / 1000ULL;
+            if(type == ESP32_RUNTIME) data = esp_timer_get_time() / 1000000ULL;
         }; break;
         case BME680_SOURCE: { // BME680
             float t = sensors.get_bme680_temp();

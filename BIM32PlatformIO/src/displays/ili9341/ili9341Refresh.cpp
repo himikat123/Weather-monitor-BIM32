@@ -34,6 +34,7 @@ void ILI9341::refresh() {
             _showAlarmIcon();
             _showForecastIcons();
             _sequenceSlotNext();
+            _forced = false;
         }
         if(_page == PAGE_NETWORK) _networkPage();
         if(_page == PAGE_BIG_CLOCK) _bigClockPage();
